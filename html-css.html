@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Interview Q&A Guide</title>
+    <link rel="stylesheet" href="html-css.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>HTML Interview Q&A Guide</h1>
+            <p class="subtitle">Complete reference for HTML interview preparation</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" class="search-box" placeholder="Search questions..." id="searchBox">
+        </div>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-category="all">All Questions</button>
+            <button class="filter-btn" data-category="basics">HTML Basics</button>
+            <button class="filter-btn" data-category="tags">Tags & Elements</button>
+            <button class="filter-btn" data-category="forms">Forms</button>
+            <button class="filter-btn" data-category="html5">HTML5</button>
+            <button class="filter-btn" data-category="css">CSS Related</button>
+            <button class="filter-btn" data-category="advanced">Advanced</button>
+        </div>
+
+        <div class="qa-container" id="qaContainer">
+            <!-- Questions will be populated by JavaScript -->
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            No questions found matching your search criteria.
+        </div>
+    </div>
+
+    <script src="html-css.js"></script>
+
+</body>
+</html>

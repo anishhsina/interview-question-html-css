@@ -10,11 +10,25 @@
     <div class="container">
         <header>
             <h1>HTML Interview Q&A Guide</h1>
-            <p class="subtitle">Complete reference for HTML interview preparation</p>
+            <p class="subtitle">Master HTML interviews with our comprehensive guide</p>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalQuestions">0</span>
+                    <span>Total Questions</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="currentShowing">0</span>
+                    <span>Showing</span>
+                </div>
+            </div>
         </header>
 
         <div class="search-container">
-            <input type="text" class="search-box" placeholder="Search questions..." id="searchBox">
+            <div class="search-wrapper">
+                <input type="text" class="search-box" placeholder="Search questions, answers, or topics..." id="searchBox" autocomplete="off">
+                <button class="clear-search" id="clearSearch">×</button>
+                <span class="search-icon">🔍</span>
+            </div>
         </div>
 
         <div class="filter-buttons">
@@ -27,16 +41,17 @@
             <button class="filter-btn" data-category="advanced">Advanced</button>
         </div>
 
-        <div class="qa-container" id="qaContainer">
-            <!-- Questions will be populated by JavaScript -->
-        </div>
+        <div class="qa-container" id="qaContainer"></div>
 
         <div class="no-results" id="noResults" style="display: none;">
-            No questions found matching your search criteria.
+            <div class="no-results-icon">🔍</div>
+            <div>No questions found matching your search criteria.</div>
+            <div style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">Try different keywords or browse all categories</div>
         </div>
     </div>
 
-    <script src="html-css.js"></script>
+    <button class="scroll-to-top" id="scrollToTop">↑</button>
 
+    <script src="html-css.js"></script>
 </body>
 </html>

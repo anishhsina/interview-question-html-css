@@ -346,6 +346,13 @@ const questions = [
 ];
 
 let filteredQuestions = questions;
+let currentCategory = "all";
+
+function updateStats() {
+  document.getElementById("totalQuestions").textContent = questions.length;
+  document.getElementById("currentShowing").textContent =
+    filteredQuestions.length;
+}
 
 function renderQuestions(questionsToRender) {
   const container = document.getElementById("qaContainer");
@@ -363,53 +370,88 @@ function renderQuestions(questionsToRender) {
   container.innerHTML = questionsToRender
     .map(
       (q, index) => `
-        <div class="qa-item" data-category="${
-          q.category
-        }" data-index="${index}">
+        <div class="qa-item" data-category="${q.category}" data-index="${index}" style="animation-delay: ${index * 0.05}s">
             <div class="category">${q.category.toUpperCase()}</div>
             <div class="question">
-                ${q.question}
+                <span class="question-badge">Q</span>
+                <span style="flex: 1">${q.question}</span>
                 <div class="expand-icon">+</div>
             </div>
-            <div class="answer">${q.answer}</div>
+            <div class="answer">
+                <span class="answer-badge">A</span>
+                ${q.answer}
+            </div>
         </div>
-    `
+    `,
     )
     .join("");
 
-  // Add click event listeners
   document.querySelectorAll(".qa-item").forEach((item) => {
-    item.addEventListener("click", function () {
+    item.addEventListener("click", function (e) {
+      if (e.target.closest(".code-example")) return;
+
+      const wasActive = this.classList.contains("active");
+
+      document.querySelectorAll(".qa-item").forEach((other) => {
+        if (other !== this) {
+          other.classList.remove("active");
+          other.querySelector(".answer").classList.remove("show");
+          other.querySelector(".expand-icon").textContent = "+";
+        }
+      });
+
       const answer = this.querySelector(".answer");
       const icon = this.querySelector(".expand-icon");
 
-      this.classList.toggle("active");
-      answer.classList.toggle("show");
-
-      if (this.classList.contains("active")) {
+      if (!wasActive) {
+        this.classList.add("active");
+        answer.classList.add("show");
         icon.textContent = "×";
-        this.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        setTimeout(() => {
+          this.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 100);
       } else {
+        this.classList.remove("active");
+        answer.classList.remove("show");
         icon.textContent = "+";
       }
     });
   });
+
+  updateStats();
 }
 
-// Search functionality
-document.getElementById("searchBox").addEventListener("input", function () {
-  const searchTerm = this.value.toLowerCase();
-  filteredQuestions = questions.filter(
-    (q) =>
+const searchBox = document.getElementById("searchBox");
+const clearSearch = document.getElementById("clearSearch");
+
+searchBox.addEventListener("input", function () {
+  const searchTerm = this.value.toLowerCase().trim();
+  clearSearch.style.display = searchTerm ? "block" : "none";
+
+  filteredQuestions = questions.filter((q) => {
+    const matchesSearch =
+      !searchTerm ||
       q.question.toLowerCase().includes(searchTerm) ||
       q.answer.toLowerCase().includes(searchTerm) ||
-      q.category.toLowerCase().includes(searchTerm)
-  );
+      q.category.toLowerCase().includes(searchTerm);
+
+    const matchesCategory =
+      currentCategory === "all" || q.category === currentCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
   renderQuestions(filteredQuestions);
-  highlightSearchTerm(searchTerm);
+  if (searchTerm) highlightSearchTerm(searchTerm);
 });
 
-// Filter functionality
+clearSearch.addEventListener("click", function () {
+  searchBox.value = "";
+  clearSearch.style.display = "none";
+  searchBox.focus();
+  searchBox.dispatchEvent(new Event("input"));
+});
+
 document.querySelectorAll(".filter-btn").forEach((btn) => {
   btn.addEventListener("click", function () {
     document
@@ -417,28 +459,30 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
       .forEach((b) => b.classList.remove("active"));
     this.classList.add("active");
 
-    const category = this.dataset.category;
-    const searchTerm = document.getElementById("searchBox").value.toLowerCase();
+    currentCategory = this.dataset.category;
+    const searchTerm = searchBox.value.toLowerCase().trim();
 
-    if (category === "all") {
+    if (currentCategory === "all") {
       filteredQuestions = questions.filter(
         (q) =>
+          !searchTerm ||
           q.question.toLowerCase().includes(searchTerm) ||
           q.answer.toLowerCase().includes(searchTerm) ||
-          q.category.toLowerCase().includes(searchTerm)
+          q.category.toLowerCase().includes(searchTerm),
       );
     } else {
       filteredQuestions = questions.filter(
         (q) =>
-          q.category === category &&
-          (q.question.toLowerCase().includes(searchTerm) ||
+          q.category === currentCategory &&
+          (!searchTerm ||
+            q.question.toLowerCase().includes(searchTerm) ||
             q.answer.toLowerCase().includes(searchTerm) ||
-            q.category.toLowerCase().includes(searchTerm))
+            q.category.toLowerCase().includes(searchTerm)),
       );
     }
 
     renderQuestions(filteredQuestions);
-    highlightSearchTerm(searchTerm);
+    if (searchTerm) highlightSearchTerm(searchTerm);
   });
 });
 
@@ -446,32 +490,55 @@ function highlightSearchTerm(term) {
   if (!term) return;
 
   document.querySelectorAll(".qa-item").forEach((item) => {
-    const question = item.querySelector(".question");
-    const answer = item.querySelector(".answer");
+    const question = item.querySelector(".question span:last-child");
+    const answerDiv = item.querySelector(".answer");
 
-    [question, answer].forEach((element) => {
+    [question, answerDiv].forEach((element) => {
       if (element) {
-        const text = element.innerHTML;
-        const regex = new RegExp(`(${term})`, "gi");
-        element.innerHTML = text.replace(
-          regex,
-          '<span class="highlight">$1</span>'
+        let html = element.innerHTML;
+        const codeBlocks = [];
+        html = html.replace(
+          /<div class=['"]code-example['"]>.*?<\/div>/gs,
+          (match) => {
+            codeBlocks.push(match);
+            return `___CODE_BLOCK_${codeBlocks.length - 1}___`;
+          },
         );
+
+        const regex = new RegExp(`(${term})(?![^<]*>|[^<>]*<\/)`, "gi");
+        html = html.replace(regex, '<span class="highlight">$1</span>');
+
+        codeBlocks.forEach((block, index) => {
+          html = html.replace(`___CODE_BLOCK_${index}___`, block);
+        });
+
+        element.innerHTML = html;
       }
     });
   });
 }
 
-// Initial render
-renderQuestions(questions);
+const scrollToTopBtn = document.getElementById("scrollToTop");
 
-// Add smooth scrolling for better UX
-document.addEventListener("DOMContentLoaded", function () {
-  const style = document.createElement("style");
-  style.textContent = `
-        html {
-            scroll-behavior: smooth;
-        }
-    `;
-  document.head.appendChild(style);
+window.addEventListener("scroll", () => {
+  if (window.pageYOffset > 300) {
+    scrollToTopBtn.style.display = "flex";
+  } else {
+    scrollToTopBtn.style.display = "none";
+  }
 });
+
+scrollToTopBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+searchBox.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    searchBox.value = "";
+    clearSearch.style.display = "none";
+    searchBox.dispatchEvent(new Event("input"));
+    searchBox.blur();
+  }
+});
+
+renderQuestions(questions);

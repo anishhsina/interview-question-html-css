@@ -3,55 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HTML Interview Q&A Guide</title>
+    <meta name="description" content="Comprehensive HTML interview preparation guide with Q&A, covering basics to advanced topics">
+    <meta name="keywords" content="HTML, interview, questions, answers, web development, HTML5">
+    <meta name="author" content="HTML Q&A Guide">
+    <meta name="theme-color" content="#4A90E2">
+    <title>HTML Interview Q&A Guide - Master Your Next Interview</title>
     <link rel="stylesheet" href="html-css.css">
+    <!-- Preload critical resources if needed -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
     <div class="container">
-        <header>
+        <header role="banner">
             <h1>HTML Interview Q&A Guide</h1>
             <p class="subtitle">Master HTML interviews with our comprehensive guide</p>
-            <div class="stats-bar">
+            
+            <div class="stats-bar" role="status" aria-live="polite">
                 <div class="stat-item">
-                    <span class="stat-number" id="totalQuestions">0</span>
-                    <span>Total Questions</span>
+                    <span class="stat-number" id="totalQuestions" aria-label="Total questions available">0</span>
+                    <span class="stat-label">Total Questions</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-number" id="currentShowing">0</span>
-                    <span>Showing</span>
+                    <span class="stat-number" id="currentShowing" aria-label="Currently showing">0</span>
+                    <span class="stat-label">Showing</span>
                 </div>
             </div>
         </header>
 
-        <div class="search-container">
-            <div class="search-wrapper">
-                <input type="text" class="search-box" placeholder="Search questions, answers, or topics..." id="searchBox" autocomplete="off">
-                <button class="clear-search" id="clearSearch">×</button>
-                <span class="search-icon">🔍</span>
+        <nav aria-label="Question filters and search" role="navigation">
+            <div class="search-container">
+                <div class="search-wrapper">
+                    <label for="searchBox" class="sr-only">Search questions</label>
+                    <input 
+                        type="search" 
+                        class="search-box" 
+                        placeholder="Search questions, answers, or topics..." 
+                        id="searchBox" 
+                        autocomplete="off"
+                        aria-label="Search questions, answers, or topics"
+                        aria-describedby="searchHint">
+                    <button 
+                        class="clear-search" 
+                        id="clearSearch" 
+                        aria-label="Clear search"
+                        type="button">×</button>
+                    <span class="search-icon" aria-hidden="true">🔍</span>
+                    <span id="searchHint" class="sr-only">Type to search through questions and answers</span>
+                </div>
             </div>
-        </div>
 
-        <div class="filter-buttons">
-            <button class="filter-btn active" data-category="all">All Questions</button>
-            <button class="filter-btn" data-category="basics">HTML Basics</button>
-            <button class="filter-btn" data-category="tags">Tags & Elements</button>
-            <button class="filter-btn" data-category="forms">Forms</button>
-            <button class="filter-btn" data-category="html5">HTML5</button>
-            <button class="filter-btn" data-category="css">CSS Related</button>
-            <button class="filter-btn" data-category="advanced">Advanced</button>
-        </div>
+            <div class="filter-buttons" role="group" aria-label="Filter questions by category">
+                <button class="filter-btn active" data-category="all" aria-pressed="true">
+                    All Questions
+                </button>
+                <button class="filter-btn" data-category="basics" aria-pressed="false">
+                    HTML Basics
+                </button>
+                <button class="filter-btn" data-category="tags" aria-pressed="false">
+                    Tags &amp; Elements
+                </button>
+                <button class="filter-btn" data-category="forms" aria-pressed="false">
+                    Forms
+                </button>
+                <button class="filter-btn" data-category="html5" aria-pressed="false">
+                    HTML5
+                </button>
+                <button class="filter-btn" data-category="css" aria-pressed="false">
+                    CSS Related
+                </button>
+                <button class="filter-btn" data-category="advanced" aria-pressed="false">
+                    Advanced
+                </button>
+            </div>
+        </nav>
 
-        <div class="qa-container" id="qaContainer"></div>
+        <main id="main-content" role="main">
+            <section 
+                class="qa-container" 
+                id="qaContainer" 
+                aria-label="Interview questions and answers"
+                aria-live="polite">
+                <!-- Questions will be dynamically loaded here -->
+            </section>
 
-        <div class="no-results" id="noResults" style="display: none;">
-            <div class="no-results-icon">🔍</div>
-            <div>No questions found matching your search criteria.</div>
-            <div style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">Try different keywords or browse all categories</div>
-        </div>
+            <aside 
+                class="no-results" 
+                id="noResults" 
+                style="display: none;" 
+                role="status"
+                aria-live="polite">
+                <div class="no-results-icon" aria-hidden="true">🔍</div>
+                <p class="no-results-text">No questions found matching your search criteria.</p>
+                <p class="no-results-hint">Try different keywords or browse all categories</p>
+            </aside>
+        </main>
+
+        <footer role="contentinfo" class="page-footer">
+            <p><small>&copy; 2024 HTML Interview Q&A Guide. All rights reserved.</small></p>
+        </footer>
     </div>
 
-    <button class="scroll-to-top" id="scrollToTop">↑</button>
+    <button 
+        class="scroll-to-top" 
+        id="scrollToTop" 
+        aria-label="Scroll to top of page"
+        type="button"
+        title="Back to top">
+        <span aria-hidden="true">↑</span>
+    </button>
 
     <script src="html-css.js"></script>
+    
+    <!-- Screen reader only styles -->
+    <style>
+        .sr-only, .skip-link:not(:focus) {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        .skip-link:focus {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 9999;
+            padding: 10px 20px;
+            background: #000;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+    </style>
 </body>
 </html>
